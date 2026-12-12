@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PriceWatch AI</title>
+    <meta name="description" content="PriceWatch AI — monitor cryptocurrency prices and get alerted when your thresholds are crossed." />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M4 16l4.2-4.2 3.1 3.1L16.8 9.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 9h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 20h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">PriceWatch AI</div>
+            <div class="brand-tagline">Your market. Your thresholds. Your alerts.</div>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item is-active" data-view="overview">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4h7v7H4V4zm9 0h7v4h-7V4zm0 7h7v9h-7v-9zM4 14h7v6H4v-6z" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <span>Overview</span>
+          </button>
+          <button class="nav-item" data-view="markets">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 18l5-6 4 4 7-9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg>
+            </span>
+            <span>Markets</span>
+          </button>
+          <button class="nav-item" data-view="alerts">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 4a5 5 0 00-5 5v3l-1.5 2.5h13L17 12V9a5 5 0 00-5-5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 17a3 3 0 006 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span>My Alerts</span>
+          </button>
+          <button class="nav-item" data-view="history">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <span>History</span>
+          </button>
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 12l2.1-.7.7-1.7-1-2 1.7-1.7 2 1 1.7-.7.8-2.2h2.4l.8 2.2 1.7.7 2-1 1.7 1.7-1 2 .7 1.7 2.2.8v2.4l-2.2.8-.7 1.7 1 2-1.7 1.7-2-1-1.7.7-.8 2.2h-2.4l-.8-2.2-1.7-.7-2 1-1.7-1.7 1-2-.7-1.7L4.5 13.2v-1.2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            </span>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="system-pill" id="health-pill" title="API health">
+            <span class="dot dot-muted" id="health-dot"></span>
+            <span id="health-text">Checking API…</span>
+          </div>
+          <div class="sidebar-note">Local/private use MVP. Not authenticated.</div>
+        </div>
+      </aside>
+
+      <div class="main-wrap">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="view-eyebrow">Dashboard</p>
+            <h1 class="page-title" id="view-title">Overview</h1>
+            <p class="page-subtitle" id="view-subtitle">Monitor the market, set thresholds, and track alert delivery.</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="refresh-meta">
+              <span class="meta-label">Market data</span>
+              <span class="meta-value" id="last-refresh">Not loaded</span>
+            </div>
+            <button class="btn btn-secondary" id="refresh-btn" type="button" title="Refresh market prices">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12a8 8 0 10-2.34 5.66" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- OVERVIEW -->
+          <section class="view is-active" id="view-overview">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-label">Monitored assets</div>
+                <div class="stat-value" id="stat-assets">—</div>
+                <div class="stat-foot">Supported cryptocurrencies</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-label">Active alerts</div>
+                <div class="stat-value" id="stat-active-alerts">—</div>
+                <div class="stat-foot">Enabled and watching</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-label">Triggered alerts</div>
+                <div class="stat-value" id="stat-triggered-alerts">—</div>
+                <div class="stat-foot">Threshold crossings recorded</div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-label">Notifications sent</div>
+                <div class="stat-value stat-value-ok" id="stat-sent">—</div>
+                <div class="stat-foot">Confirmed by email provider</div>
+              </article>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Market watchlist</h2>
+                  <p class="panel-subtitle">Live USD prices from the PriceWatch API.</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="overview-go-markets" type="button">View markets</button>
+              </div>
+              <div id="overview-market-state" class="state-wrap"></div>
+              <div class="table-wrap" id="overview-market-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Price (USD)</th>
+                      <th>24h change</th>
+                      <th>Last updated</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-market-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Recent alerts</h2>
+                    <p class="panel-subtitle">Latest configured price thresholds.</p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" data-go="alerts" type="button">Manage alerts</button>
+                </div>
+                <div id="overview-alerts-state" class="state-wrap"></div>
+                <div class="table-wrap compact" id="overview-alerts-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Asset</th>
+                        <th>Condition</th>
+                        <th>Target</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overview-alerts-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Recent activity</h2>
+                    <p class="panel-subtitle">Latest trigger and notification events.</p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" data-go="history" type="button">View history</button>
+                </div>
+                <div id="overview-events-state" class="state-wrap"></div>
+                <div class="activity-list" id="overview-events-list"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MARKETS -->
+          <section class="view" id="view-markets">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Cryptocurrency markets</h2>
+                  <p class="panel-subtitle">Supported assets tracked by PriceWatch AI. Prices shown in USD.</p>
+                </div>
+                <div class="panel-header-meta" id="markets-meta"></div>
+              </div>
+              <div id="markets-state" class="state-wrap"></div>
+              <div class="market-cards" id="markets-grid"></div>
+            </div>
+          </section>
+
+          <!-- ALERTS -->
+          <section class="view" id="view-alerts">
+            <div class="alerts-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title" id="alert-form-title">Create alert</h2>
+                    <p class="panel-subtitle" id="alert-form-subtitle">Get notified when an asset crosses your price threshold.</p>
+                  </div>
+                  <button class="btn btn-ghost btn-sm hidden" id="cancel-edit-btn" type="button">Cancel edit</button>
+                </div>
+
+                <form id="alert-form" class="form" novalidate>
+                  <input type="hidden" id="alert-id" />
+                  <div class="form-grid">
+                    <label class="field">
+                      <span class="field-label">Cryptocurrency</span>
+                      <select id="alert-coin" class="input" required>
+                        <option value="bitcoin">Bitcoin (BTC)</option>
+                        <option value="ethereum">Ethereum (ETH)</option>
+                        <option value="solana">Solana (SOL)</option>
+                        <option value="binancecoin">BNB (BNB)</option>
+                        <option value="ripple">XRP (XRP)</option>
+                        <option value="dogecoin">Dogecoin (DOGE)</option>
+                      </select>
+                    </label>
+
+                    <label class="field">
+                      <span class="field-label">Condition</span>
+                      <select id="alert-direction" class="input" required>
+                        <option value="above">Price goes above</option>
+                        <option value="below">Price goes below</option>
+                      </select>
+                    </label>
+
+                    <label class="field">
+                      <span class="field-label">Target price (USD)</span>
+                      <input id="alert-target" class="input" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 80000" required />
+                    </label>
+
+                    <label class="field">
+                      <span class="field-label">Notification email</span>
+                      <input id="alert-email" class="input" type="email" placeholder="you@example.com" autocomplete="email" required />
+                    </label>
+                  </div>
+
+                  <div id="alert-form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+                  <div class="form-actions">
+                    <button class="btn btn-primary" id="alert-submit-btn" type="submit">Create alert</button>
+                    <p class="form-hint">Alerts trigger once on a threshold crossing. Editing or re-enabling resets the baseline.</p>
+                  </div>
+                </form>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">My alerts</h2>
+                    <p class="panel-subtitle">Manage thresholds, status, and notification targets.</p>
+                  </div>
+                  <div class="panel-header-meta" id="alerts-count-meta"></div>
+                </div>
+                <div id="alerts-state" class="state-wrap"></div>
+                <div class="table-wrap" id="alerts-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Asset</th>
+                        <th>Condition</th>
+                        <th>Target</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Last checked</th>
+                        <th class="th-actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="alerts-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- HISTORY -->
+          <section class="view" id="view-history">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Trigger &amp; notification history</h2>
+                  <p class="panel-subtitle">Recorded threshold crossings and email delivery status.</p>
+                </div>
+                <div class="panel-header-meta" id="history-count-meta"></div>
+              </div>
+              <div id="history-state" class="state-wrap"></div>
+              <div class="table-wrap" id="history-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Triggered</th>
+                      <th>Asset</th>
+                      <th>Condition</th>
+                      <th>Target</th>
+                      <th>Observed price</th>
+                      <th>Notification</th>
+                      <th>Attempts</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- SETTINGS -->
+          <section class="view" id="view-settings">
+            <div class="settings-grid">
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Application</h2>
+                    <p class="panel-subtitle">Basic product and runtime information.</p>
+                  </div>
+                </div>
+                <dl class="detail-list">
+                  <div class="detail-row"><dt>Product</dt><dd>PriceWatch AI</dd></div>
+                  <div class="detail-row"><dt>Tagline</dt><dd>Your market. Your thresholds. Your alerts.</dd></div>
+                  <div class="detail-row"><dt>API health</dt><dd id="settings-health">Checking…</dd></div>
+                  <div class="detail-row"><dt>Supported assets</dt><dd>BTC, ETH, SOL, BNB, XRP, DOGE (USD)</dd></div>
+                  <div class="detail-row"><dt>Market refresh</dt><dd>Every 60 seconds while dashboard is open</dd></div>
+                </dl>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Notifications</h2>
+                    <p class="panel-subtitle">Safe delivery configuration status.</p>
+                  </div>
+                </div>
+                <dl class="detail-list">
+                  <div class="detail-row"><dt>Email provider</dt><dd>Resend (server-side integration)</dd></div>
+                  <div class="detail-row"><dt>Credentials</dt><dd>Managed via 1Claw (never exposed to browser)</dd></div>
+                  <div class="detail-row"><dt>Sender configuration</dt><dd><span class="muted">Server-side setting required (<code>RESEND_FROM</code>). Not verifiable from browser.</span></dd></div>
+                  <div class="detail-row"><dt>Delivery behavior</dt><dd>Pending events are processed by a background worker with retries for transient failures.</dd></div>
+                </dl>
+                <div class="notice notice-info">
+                  <strong>Note:</strong> This dashboard does not display secret values or claim email delivery is configured. Confirm <code>RESEND_FROM</code> and the 1Claw Resend key on the server before relying on notifications.
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Local use notice</h2>
+                    <p class="panel-subtitle">Intended deployment posture for this MVP.</p>
+                  </div>
+                </div>
+                <p class="muted" style="margin:0; line-height:1.7;">
+                  This MVP dashboard has no authentication. Use it locally or on a private network only.
+                  Do not expose it publicly as an unrestricted alert-management interface.
+                </p>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

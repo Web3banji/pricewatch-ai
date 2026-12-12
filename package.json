@@ -1,0 +1,20 @@
+{
+  "name": "pricewatch-ai",
+  "version": "0.1.0",
+  "description": "Cryptocurrency price monitoring application",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
